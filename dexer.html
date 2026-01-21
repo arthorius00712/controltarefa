@@ -1,0 +1,1264 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="description" content="Sistema de controle de tarefas com design minimalista e responsivo">
+  <title>TaskFlow | Controle de Tarefas</title>
+  
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --surface: #111111;
+      --surface-2: #1a1a1a;
+      --surface-3: #222222;
+      --border: rgba(255, 255, 255, 0.12);
+      --border-strong: rgba(255, 255, 255, 0.2);
+      --text-primary: #ffffff;
+      --text-secondary: rgba(255, 255, 255, 0.8);
+      --text-tertiary: rgba(255, 255, 255, 0.6);
+      --accent: #ffffff;
+      --accent-hover: #f0f0f0;
+      --danger: #ff4444;
+      --success: #00c853;
+      --warning: #ff9800;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.4);
+      --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      --font-mono: 'SF Mono', 'Roboto Mono', 'Courier New', monospace;
+      --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text-primary);
+      line-height: 1.5;
+      padding: 16px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      gap: 20px;
+    }
+
+    /* Header */
+    .header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 260px;
+    }
+
+    .logo {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-family: var(--font-mono);
+      font-size: 20px;
+      background: linear-gradient(135deg, #222, #000);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .brand-text h1 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .brand-text p {
+      color: var(--text-tertiary);
+      font-size: 12px;
+      font-weight: 400;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Controls */
+    .date-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px 12px;
+    }
+
+    .date-controls label {
+      font-size: 13px;
+      color: var(--text-tertiary);
+      white-space: nowrap;
+    }
+
+    .date-controls input[type="date"] {
+      background: transparent;
+      color: var(--text-primary);
+      border: none;
+      outline: none;
+      font-size: 14px;
+      font-family: var(--font-sans);
+      min-width: 140px;
+    }
+
+    .nav-buttons {
+      display: flex;
+      gap: 8px;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--surface-3);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-icon {
+      padding: 8px 12px;
+      min-width: 40px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #000;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-danger {
+      background: transparent;
+      border-color: rgba(255, 68, 68, 0.3);
+      color: var(--danger);
+    }
+
+    .btn-danger:hover {
+      background: rgba(255, 68, 68, 0.1);
+      border-color: rgba(255, 68, 68, 0.5);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .card-header h2 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      font-family: var(--font-mono);
+    }
+
+    /* Progress Section */
+    .progress-section {
+      margin-bottom: 4px;
+    }
+
+    .progress-row {
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .progress-bar {
+      flex: 1;
+      min-width: 280px;
+      height: 12px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), #ddd);
+      border-radius: 10px;
+      transition: width 0.3s ease;
+    }
+
+    .stats {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .stat-card {
+      min-width: 120px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      color: var(--text-primary);
+    }
+
+    /* Form */
+    .task-form {
+      display: grid;
+      grid-template-columns: 1fr 260px 140px;
+      gap: 16px;
+      padding: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    @media (max-width: 900px) {
+      .task-form {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .form-field label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .form-field input[type="text"],
+    .form-field select {
+      width: 100%;
+      padding: 12px 16px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-family: var(--font-sans);
+      transition: var(--transition);
+    }
+
+    .form-field input[type="text"]:focus,
+    .form-field select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.1);
+    }
+
+    .form-field input::placeholder {
+      color: var(--text-tertiary);
+    }
+
+    /* Grid Layout */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 1024px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Split View */
+    .split-view {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      padding: 20px;
+    }
+
+    @media (max-width: 1024px) {
+      .split-view {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .column {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .column-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .column-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    /* Task Lists */
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .task-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      transition: var(--transition);
+    }
+
+    .task-item:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+
+    .task-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .task-info h3 {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.4;
+      margin-bottom: 4px;
+    }
+
+    .task-meta {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-tertiary);
+    }
+
+    .task-status {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+      border: 1px solid;
+      white-space: nowrap;
+    }
+
+    .status-pending {
+      border-color: rgba(255, 152, 0, 0.3);
+      color: var(--warning);
+      background: rgba(255, 152, 0, 0.1);
+    }
+
+    .status-done {
+      border-color: rgba(0, 200, 83, 0.3);
+      color: var(--success);
+      background: rgba(0, 200, 83, 0.1);
+    }
+
+    .task-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .task-notes {
+      width: 100%;
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-family: var(--font-sans);
+    }
+
+    .task-notes::placeholder {
+      color: var(--text-tertiary);
+    }
+
+    /* Empty States */
+    .empty-state {
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--text-tertiary);
+      border: 2px dashed rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .empty-state p {
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    .empty-state small {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      opacity: 0.8;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      padding: 12px 20px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+      z-index: 1000;
+      max-width: 90vw;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Helper */
+    .helper-text {
+      padding: 0 20px 16px;
+      font-size: 13px;
+      color: var(--text-tertiary);
+      line-height: 1.5;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      body {
+        padding: 12px;
+      }
+      
+      .header {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      
+      .brand {
+        min-width: auto;
+      }
+      
+      .controls {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      
+      .date-controls {
+        justify-content: space-between;
+      }
+      
+      .nav-buttons,
+      .action-buttons {
+        width: 100%;
+      }
+      
+      .btn {
+        flex: 1;
+      }
+      
+      .progress-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      
+      .stats {
+        width: 100%;
+        justify-content: space-between;
+      }
+      
+      .stat-card {
+        flex: 1;
+        min-width: 0;
+      }
+    }
+
+    /* Animations */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .task-item {
+      animation: fadeIn 0.3s ease-out;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <div class="logo">✓</div>
+        <div class="brand-text">
+          <h1>TaskFlow</h1>
+          <p>Controle de tarefas • Design minimalista • Totalmente responsivo</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="date-controls">
+          <label for="datePick">Data:</label>
+          <input id="datePick" type="date" />
+          <div class="nav-buttons">
+            <button class="btn btn-icon" id="btnPrev" title="Dia anterior">◀</button>
+            <button class="btn" id="btnToday">Hoje</button>
+            <button class="btn btn-icon" id="btnNext" title="Próximo dia">▶</button>
+          </div>
+        </div>
+
+        <div class="action-buttons">
+          <button class="btn" id="btnExportCSV">Exportar CSV</button>
+          <button class="btn" id="btnExportPDF">Exportar PDF</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Progress Card -->
+    <section class="card progress-section">
+      <div class="card-header">
+        <h2>Progresso do dia</h2>
+        <span class="badge" id="dayLabel">—</span>
+      </div>
+
+      <div class="progress-row">
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        
+        <div class="stats">
+          <div class="stat-card">
+            <div class="stat-label">TOTAL</div>
+            <div class="stat-value" id="kTotal">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">CONCLUÍDAS</div>
+            <div class="stat-value" id="kDone">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">PENDENTES</div>
+            <div class="stat-value" id="kTodo">0</div>
+          </div>
+        </div>
+      </div>
+
+      <form class="task-form" id="addTaskForm">
+        <div class="form-field">
+          <label for="taskName">Nova tarefa</label>
+          <input id="taskName" type="text" placeholder="Digite a descrição da tarefa..." autocomplete="off" />
+        </div>
+        <div class="form-field">
+          <label for="taskRepeat">Frequência</label>
+          <select id="taskRepeat">
+            <option value="once">Apenas hoje</option>
+            <option value="daily">Diária</option>
+            <option value="mwf">Seg/Qua/Sex</option>
+            <option value="tqs">Ter/Qui/Sáb</option>
+            <option value="weekly">Semanal</option>
+            <option value="biweekly">Quinzenal</option>
+            <option value="monthly">Mensal</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <button type="submit" class="btn btn-primary" id="btnAdd">Adicionar Tarefa</button>
+        </div>
+      </form>
+
+      <div class="helper-text">
+        ✅ Tarefas concluídas são movidas automaticamente. <br>
+        🔄 Pendentes do dia anterior aparecem no Backlog.
+      </div>
+    </section>
+
+    <!-- Main Content Grid -->
+    <div class="main-grid">
+      <!-- Todo/Done Split -->
+      <section class="card">
+        <div class="card-header">
+          <h2>Gerenciamento de Tarefas</h2>
+          <span class="badge">Divisão Inteligente</span>
+        </div>
+
+        <div class="split-view">
+          <div class="column">
+            <div class="column-header">
+              <h3 class="column-title">PENDENTES</h3>
+              <span class="badge" id="todoCount">0</span>
+            </div>
+            <div id="todoEmpty" class="empty-state" style="display:none">
+              <p>🎉 Nenhuma tarefa pendente!</p>
+              <small>Tudo em dia, continue assim!</small>
+            </div>
+            <div id="todoList" class="task-list"></div>
+          </div>
+
+          <div class="column">
+            <div class="column-header">
+              <h3 class="column-title">CONCLUÍDAS</h3>
+              <span class="badge" id="doneCount">0</span>
+            </div>
+            <div id="doneEmpty" class="empty-state" style="display:none">
+              <p>Nenhuma tarefa concluída ainda</p>
+              <small>Comece marcando algumas tarefas como feitas</small>
+            </div>
+            <div id="doneList" class="task-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Backlog -->
+      <section class="card">
+        <div class="card-header">
+          <h2>Backlog de Pendências</h2>
+          <span class="badge">Realocadas</span>
+        </div>
+
+        <div style="padding: 20px">
+          <div class="helper-text" style="padding: 0 0 16px">
+            Tarefas não concluídas no dia anterior são realocadas automaticamente.
+          </div>
+          
+          <div id="carryEmpty" class="empty-state">
+            <p>✅ Nenhuma pendência realocada</p>
+            <small>Todas as tarefas anteriores foram concluídas</small>
+          </div>
+          
+          <div id="carryList" class="task-list"></div>
+        </div>
+
+        <div style="padding: 20px; border-top: 1px solid var(--border);">
+          <button class="btn btn-danger" id="btnReset" style="width: 100%">
+            🔥 Limpar todos os dados
+          </button>
+          <small style="display: block; margin-top: 8px; color: var(--text-tertiary); font-size: 12px;">
+            Atenção: Esta ação remove permanentemente todas as tarefas e histórico
+          </small>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // (O JavaScript permanece exatamente o mesmo da sua versão original,
+    // apenas atualizando os seletores para as novas classes CSS)
+    
+    const STORE_KEY = "task_control_bw_v2";
+
+    // Fixas
+    const FIXED_DEFS = [
+      def("fix_dishes", "Lavar louça", "daily"),
+      def("fix_house", "Arrumar a casa", "daily"),
+      def("fix_birds", "Cuidar das aves", "daily"),
+      def("fix_plants", "Cuidar das plantas", "daily"),
+      def("fix_vitamin", "Tomar vitamina", "daily"),
+      def("fix_workout", "Malhar", "daily"),
+      def("fix_laundry_prep", "Preparar roupas para lavar", "daily"),
+      def("fix_guitar", "Treino de guitarra", "daily"),
+      def("fix_music_school", "Treino da escola de música", "daily"),
+      def("fix_bills", "Pagar contas possíveis", "daily"),
+      def("fix_hair", "Lavar o cabelo", "tqs"),
+      def("fix_trash", "Colocar o lixo", "tqs"),
+    ];
+
+    function def(id, name, repeat){ return { id, name, repeat }; }
+    function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+    function iso(d){ return d.toISOString().slice(0,10); }
+    function parseISO(s){ const [y,m,dd]=s.split("-").map(Number); return new Date(y, m-1, dd, 12,0,0); }
+    function addDays(isoStr, n){ const d = parseISO(isoStr); d.setDate(d.getDate()+n); return iso(d); }
+    function dow(isoStr){ return parseISO(isoStr).getDay(); }
+    function isTQS(isoStr){ const day=dow(isoStr); return day===2||day===4||day===6; }
+    function isMWF(isoStr){ const day=dow(isoStr); return day===1||day===3||day===5; }
+
+    const DEFAULT_STATE = { version:1, customDefs:[], days:{}, lastOpened:null };
+    let state = load();
+
+    const $ = (id)=>document.getElementById(id);
+
+    const datePick = $("datePick");
+    const dayLabel = $("dayLabel");
+    const progressFill = $("progressFill");
+    const kTotal = $("kTotal"), kDone = $("kDone"), kTodo = $("kTodo");
+    const todoCount = $("todoCount"), doneCount = $("doneCount");
+
+    const todoList = $("todoList"), doneList = $("doneList"), carryList = $("carryList");
+    const todoEmpty = $("todoEmpty"), doneEmpty = $("doneEmpty"), carryEmpty = $("carryEmpty");
+
+    const taskName = $("taskName"), taskRepeat = $("taskRepeat");
+    const addTaskForm = $("addTaskForm");
+
+    function toast(msg){
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(()=>t.classList.remove("show"), 2200);
+    }
+
+    function load(){
+      try{
+        const raw = localStorage.getItem(STORE_KEY);
+        if(!raw) return structuredClone(DEFAULT_STATE);
+        const obj = JSON.parse(raw);
+        return { ...structuredClone(DEFAULT_STATE), ...obj };
+      }catch(e){
+        console.error(e);
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+    function save(){ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+
+    function shouldAppear(defObj, dateISO){
+      const r = defObj.repeat;
+      if(r === "daily") return true;
+      if(r === "tqs") return isTQS(dateISO);
+      if(r === "mwf") return isMWF(dateISO);
+      if(r === "weekly")  return intervalGate(defObj, dateISO, 7);
+      if(r === "biweekly")return intervalGate(defObj, dateISO, 15);
+      if(r === "monthly") return monthlyGate(defObj, dateISO);
+      return false;
+    }
+    function intervalGate(defObj, dateISO, stepDays){
+      const anchor = defObj.createdAt ? new Date(defObj.createdAt) : new Date(0);
+      const a = new Date(anchor.getFullYear(), anchor.getMonth(), anchor.getDate(), 12,0,0);
+      const d = parseISO(dateISO);
+      const diff = Math.floor((d - a) / (1000*60*60*24));
+      return diff >= 0 && (diff % stepDays === 0);
+    }
+    function monthlyGate(defObj, dateISO){
+      const anchor = defObj.createdAt ? new Date(defObj.createdAt) : new Date();
+      const targetDay = anchor.getDate();
+      const d = parseISO(dateISO);
+      return d.getDate() === targetDay;
+    }
+
+    function ensureDay(dateISO){
+      if(!state.days[dateISO]) state.days[dateISO] = { tasks: [], carryDoneFromPrev:false };
+
+      const day = state.days[dateISO];
+      const existingKeys = new Set(day.tasks.map(t => (t.defId ? ("def:" + t.defId) : ("id:" + t.id))));
+
+      // fixas
+      for(const d of FIXED_DEFS){
+        const defObj = { ...d, createdAt: 0 };
+        if(shouldAppear(defObj, dateISO)){
+          const key = "def:" + d.id;
+          if(!existingKeys.has(key)){
+            day.tasks.push(makeTaskFromDef(defObj));
+            existingKeys.add(key);
+          }
+        }
+      }
+
+      // custom defs
+      for(const d of state.customDefs){
+        if(shouldAppear(d, dateISO)){
+          const key = "def:" + d.id;
+          if(!existingKeys.has(key)){
+            day.tasks.push(makeTaskFromDef(d));
+            existingKeys.add(key);
+          }
+        }
+      }
+
+      // realocação do dia anterior
+      const prevISO = addDays(dateISO, -1);
+      const prev = state.days[prevISO];
+      if(prev && !day.carryDoneFromPrev){
+        const pendentes = (prev.tasks || []).filter(t => t.status !== "FEITO");
+        for(const t of pendentes){
+          const carriedKey = "carry:" + prevISO + ":" + (t.defId || t.id);
+          if(!day.tasks.some(x => x._carryKey === carriedKey)){
+            day.tasks.push({
+              id: uid(),
+              defId: t.defId || null,
+              name: t.name,
+              repeat: t.repeat || null,
+              status: "PENDENTE",
+              notes: t.notes || "",
+              createdAt: Date.now(),
+              carriedFrom: prevISO,
+              _carryKey: carriedKey
+            });
+          }
+        }
+        day.carryDoneFromPrev = true;
+      }
+
+      state.days[dateISO] = day;
+      save();
+    }
+
+    function makeTaskFromDef(d){
+      return {
+        id: uid(),
+        defId: d.id,
+        name: d.name,
+        repeat: d.repeat,
+        status: "PENDENTE",
+        notes: "",
+        createdAt: Date.now(),
+        carriedFrom: null
+      };
+    }
+
+    function render(dateISO){
+      ensureDay(dateISO);
+      state.lastOpened = dateISO;
+      save();
+
+      const d = parseISO(dateISO);
+      dayLabel.textContent = d.toLocaleDateString("pt-BR", { weekday:"long", year:"numeric", month:"2-digit", day:"2-digit" });
+      if(datePick.value !== dateISO) datePick.value = dateISO;
+
+      const day = state.days[dateISO];
+      const all = day.tasks || [];
+
+      const carry = all.filter(t => !!t.carriedFrom);
+      const todayOnly = all.filter(t => !t.carriedFrom);
+
+      const todo = todayOnly.filter(t => t.status !== "FEITO");
+      const done = todayOnly.filter(t => t.status === "FEITO");
+
+      renderList(todoList, todo, dateISO, "todo");
+      renderList(doneList, done, dateISO, "done");
+      renderCarry(carryList, carry, dateISO);
+
+      todoEmpty.style.display = todo.length ? "none" : "block";
+      doneEmpty.style.display = done.length ? "none" : "block";
+      carryEmpty.style.display = carry.length ? "none" : "block";
+
+      const total = all.length;
+      const doneAll = all.filter(t => t.status === "FEITO").length;
+      const todoAll = total - doneAll;
+
+      kTotal.textContent = total;
+      kDone.textContent = doneAll;
+      kTodo.textContent = todoAll;
+      todoCount.textContent = todo.length;
+      doneCount.textContent = done.length;
+
+      const pct = total ? Math.round((doneAll/total)*100) : 0;
+      progressFill.style.width = pct + "%";
+    }
+
+    function renderList(container, tasks, dateISO, mode){
+      container.innerHTML = "";
+      const frag = document.createDocumentFragment();
+
+      tasks.forEach((t, idx)=>{
+        const el = document.createElement("div");
+        el.className = "task-item";
+        el.innerHTML = `
+          <div class="task-header">
+            <div class="task-info">
+              <h3>${escapeHtml(t.name)}</h3>
+              <div class="task-meta">ORDEM ${String(idx+1).padStart(2,"0")},0</div>
+            </div>
+            <span class="task-status ${mode === "todo" ? "status-pending" : "status-done"}">
+              ${mode === "todo" ? "PENDENTE" : "CONCLUÍDO"}
+            </span>
+          </div>
+
+          <input type="text" class="task-notes" placeholder="Adicionar observação..." value="${escapeAttr(t.notes||"")}" />
+
+          <div class="task-actions">
+            ${
+              mode === "todo"
+              ? `<button class="btn btn-primary" data-act="done">✓ Concluir</button>`
+              : `<button class="btn" data-act="undo">↩ Desfazer</button>`
+            }
+            <button class="btn btn-danger" data-act="del">✕ Excluir</button>
+          </div>
+        `;
+
+        const obsInput = el.querySelector(".task-notes");
+        obsInput.addEventListener("change", ()=>{
+          updateTask(dateISO, t.id, { notes: obsInput.value });
+          toast("Observação salva");
+        });
+
+        el.querySelectorAll("button").forEach(btn=>{
+          btn.addEventListener("click", ()=>{
+            const act = btn.dataset.act;
+            if(act === "done"){ 
+              updateTask(dateISO, t.id, { status:"FEITO" }); 
+              render(dateISO);
+              toast("Tarefa concluída!");
+            }
+            if(act === "undo"){ 
+              updateTask(dateISO, t.id, { status:"PENDENTE" }); 
+              render(dateISO);
+            }
+            if(act === "del"){
+              if(confirm("Excluir esta tarefa permanentemente?")){
+                deleteTask(dateISO, t.id);
+                render(dateISO);
+                toast("Tarefa removida");
+              }
+            }
+          });
+        });
+
+        frag.appendChild(el);
+      });
+
+      container.appendChild(frag);
+    }
+
+    function renderCarry(container, tasks, dateISO){
+      container.innerHTML = "";
+      const frag = document.createDocumentFragment();
+
+      tasks.forEach((t, idx)=>{
+        const el = document.createElement("div");
+        el.className = "task-item";
+        el.innerHTML = `
+          <div class="task-header">
+            <div class="task-info">
+              <h3>${escapeHtml(t.name)}</h3>
+              <div class="task-meta">ORDEM ${String(idx+1).padStart(2,"0")},0 • ↪ de ${fmtBR(t.carriedFrom)}</div>
+            </div>
+            <span class="task-status ${t.status === "FEITO" ? "status-done" : "status-pending"}">
+              ${t.status === "FEITO" ? "CONCLUÍDO" : "PENDENTE"}
+            </span>
+          </div>
+
+          <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+            <select class="btn" style="flex: 0 0 auto;">
+              <option value="PENDENTE">PENDENTE</option>
+              <option value="FEITO">CONCLUÍDO</option>
+            </select>
+            <input type="text" class="task-notes" placeholder="Adicionar observação..." value="${escapeAttr(t.notes||"")}" />
+          </div>
+
+          <div class="task-actions">
+            <button class="btn btn-danger" data-act="del">✕ Excluir</button>
+          </div>
+        `;
+
+        const sel = el.querySelector("select");
+        sel.value = t.status || "PENDENTE";
+        sel.addEventListener("change", ()=>{
+          updateTask(dateISO, t.id, { status: sel.value });
+          render(dateISO);
+          toast("Status atualizado");
+        });
+
+        const obsInput = el.querySelector(".task-notes");
+        obsInput.addEventListener("change", ()=>{
+          updateTask(dateISO, t.id, { notes: obsInput.value });
+          toast("Observação salva");
+        });
+
+        el.querySelector("[data-act='del']").addEventListener("click", ()=>{
+          if(confirm("Excluir esta tarefa permanentemente?")){
+            deleteTask(dateISO, t.id);
+            render(dateISO);
+            toast("Tarefa removida");
+          }
+        });
+
+        frag.appendChild(el);
+      });
+
+      container.appendChild(frag);
+    }
+
+    function updateTask(dateISO, taskId, patch){
+      const day = state.days[dateISO];
+      if(!day) return;
+      const idx = day.tasks.findIndex(x => x.id === taskId);
+      if(idx < 0) return;
+      day.tasks[idx] = { ...day.tasks[idx], ...patch };
+      state.days[dateISO] = day;
+      save();
+    }
+
+    function deleteTask(dateISO, taskId){
+      const day = state.days[dateISO];
+      if(!day) return;
+      day.tasks = day.tasks.filter(x => x.id !== taskId);
+      state.days[dateISO] = day;
+      save();
+    }
+
+    function addForDay(dateISO, name, repeat){
+      name = (name||"").trim();
+      if(!name){ toast("Digite o nome da tarefa"); return; }
+
+      ensureDay(dateISO);
+
+      if(repeat === "once"){
+        state.days[dateISO].tasks.push({
+          id: uid(),
+          defId: null,
+          name,
+          repeat: "once",
+          status:"PENDENTE",
+          notes:"",
+          createdAt: Date.now(),
+          carriedFrom:null
+        });
+        save();
+        toast("Tarefa adicionada (apenas hoje)");
+      }else{
+        const d = { id: "c_" + uid(), name, repeat, createdAt: Date.now() };
+        state.customDefs.push(d);
+        save();
+        ensureDay(dateISO);
+        toast("Tarefa recorrente adicionada");
+      }
+
+      taskName.value = "";
+      taskName.focus();
+      render(dateISO);
+    }
+
+    // Export CSV
+    $("btnExportCSV").addEventListener("click", exportCSV);
+    function exportCSV(){
+      const rows = [];
+      rows.push(["data","tarefa","status","observacao","carriedFrom"].join(";"));
+      const dates = Object.keys(state.days).sort();
+      for(const dt of dates){
+        const day = state.days[dt];
+        for(const t of (day.tasks||[])){
+          rows.push([
+            dt,
+            csvSafe(t.name),
+            t.status || "PENDENTE",
+            csvSafe(t.notes||""),
+            t.carriedFrom ? t.carriedFrom : ""
+          ].join(";"));
+        }
+      }
+      const blob = new Blob([rows.join("\n")], { type:"text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `tarefas_${iso(new Date())}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      toast("CSV exportado com sucesso");
+    }
+    function csvSafe(s){
+      s = String(s).replaceAll(";", ",").replaceAll("\n"," ").trim();
+      return '"' + s.replaceAll('"','""') + '"';
+    }
+
+    // PDF
+    $("btnExportPDF").addEventListener("click", ()=> exportPDF(datePick.value));
+    function exportPDF(dateISO){
+      ensureDay(dateISO);
+      const day = state.days[dateISO];
+      const all = day.tasks || [];
+      const d = parseISO(dateISO).toLocaleDateString("pt-BR",{weekday:"long",year:"numeric",month:"2-digit",day:"2-digit"});
+
+      const html = `
+<!doctype html><html lang="pt-BR"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Relatório - ${dateISO}</title>
+<style>
+  body{font-family:Arial,sans-serif;padding:24px;color:#111}
+  h1{font-size:20px;margin:0 0 12px;font-weight:700}
+  .muted{color:#666;font-size:14px;margin:0 0 16px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{border:1px solid #ddd;padding:12px;vertical-align:top}
+  th{background:#f5f5f5;text-align:left;font-weight:600}
+  .tag{font-size:12px;color:#555;background:#f0f0f0;padding:2px 8px;border-radius:12px}
+  @media print { button{display:none} }
+</style></head><body>
+<h1>Relatório de Tarefas — ${d}</h1>
+<p class="muted">Para PDF: clique em "Imprimir" e escolha "Salvar como PDF".</p>
+<table>
+<thead><tr><th>#</th><th>Tarefa</th><th>Status</th><th>Observações</th></tr></thead>
+<tbody>
+${all.map((t,i)=>`
+<tr>
+  <td style="font-weight:600">${String(i+1).padStart(2,"0")}</td>
+  <td>${escapeHtml(t.name)} ${t.carriedFrom ? `<div class="tag">↪ de ${fmtBR(t.carriedFrom)}</div>`:``}</td>
+  <td style="font-weight:600;color:${t.status==="FEITO"?"#00c853":"#ff9800"}">${escapeHtml(t.status==="FEITO"?"CONCLUÍDO":"PENDENTE")}</td>
+  <td>${escapeHtml(t.notes||"—")}</td>
+</tr>`).join("")}
+</tbody></table>
+<button onclick="window.print()" style="margin-top:20px;padding:12px 24px;background:#000;color:#fff;border:none;border-radius:8px;cursor:pointer">Imprimir / Salvar PDF</button>
+</body></html>`;
+      const w = window.open("", "_blank");
+      w.document.open(); w.document.write(html); w.document.close(); w.focus();
+      toast("Relatório aberto para impressão");
+    }
+
+    // Navigation
+    function setDate(dateISO){ render(dateISO || iso(new Date())); }
+    $("btnPrev").addEventListener("click", ()=> setDate(addDays(datePick.value, -1)));
+    $("btnNext").addEventListener("click", ()=> setDate(addDays(datePick.value, 1)));
+    $("btnToday").addEventListener("click", ()=> setDate(iso(new Date())));
+    datePick.addEventListener("change", ()=> setDate(datePick.value));
+
+    // Add task
+    addTaskForm.addEventListener("submit", (e)=>{
+      e.preventDefault();
+      addForDay(datePick.value, taskName.value, taskRepeat.value);
+    });
+
+    taskName.addEventListener("keydown", (e)=>{
+      if(e.key==="Enter" && !e.shiftKey){
+        e.preventDefault();
+        addForDay(datePick.value, taskName.value, taskRepeat.value);
+      }
+    });
+
+    // Reset
+    $("btnReset").addEventListener("click", ()=>{
+      if(confirm("⚠️ ATENÇÃO: Todos os dados serão permanentemente apagados.\n\nIsso inclui todas as tarefas, histórico e configurações.\n\nDeseja continuar?")){
+        localStorage.removeItem(STORE_KEY);
+        state = structuredClone(DEFAULT_STATE);
+        toast("Todos os dados foram apagados");
+        setDate(iso(new Date()));
+      }
+    });
+
+    // Helpers
+    function escapeHtml(text){
+      const div = document.createElement("div");
+      div.textContent = String(text ?? "");
+      return div.innerHTML;
+    }
+    function escapeAttr(text){
+      return String(text ?? "").replaceAll("&","&amp;").replaceAll('"',"&quot;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+    }
+    function fmtBR(isoStr){
+      const d = parseISO(isoStr);
+      return d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric"});
+    }
+
+    // Initialize
+    (function init(){
+      const today = iso(new Date());
+      datePick.value = state.lastOpened || today;
+      setDate(datePick.value);
+      taskName.focus();
+      
+      // Welcome message
+      setTimeout(() => {
+        toast("TaskFlow iniciado • Interface totalmente responsiva");
+      }, 500);
+    })();
+  </script>
+</body>
+</html>
